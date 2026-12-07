@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#120E11" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>PulseFlow ECG · MD3E 心电监护终端</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ================= Material Design 3 Expressive (MD3E) Tokens ================= */
+    :root {
+      --spring-expressive: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --spring-standard: cubic-bezier(0.2, 0, 0, 1);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-pill: 999px;
+      --font-display: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    [data-theme="dark"] {
+      --md-surface: #120E11;
+      --md-surface-low: #1A1519;
+      --md-surface-container: #221B20;
+      --md-surface-high: #2C232A;
+      --md-surface-highest: #372D34;
+      --md-on-surface: #F5EAEF;
+      --md-on-surface-variant: #C9B7C0;
+      --md-outline-variant: rgba(255, 224, 236, 0.12);
+
+      --md-primary: #FF758F;
+      --md-on-primary: #59001A;
+      --md-primary-container: #5E142B;
+      --md-on-primary-container: #FFD9E0;
+
+      --md-secondary: #6BE8B4;
+      --md-on-secondary: #003824;
+      --md-secondary-container: #0D4B34;
+      --md-on-secondary-container: #B9F8DB;
+
+      --md-tertiary: #FFCF70;
+      --md-tertiary-container: #4D3800;
+      --md-on-tertiary-container: #FFEBBE;
+
+      --md-error: #FFB4AB;
+      --md-error-container: #690005;
+      --md-on-error-container: #FFDAD6;
+
+      --scope-bg: #0A0D0E;
+      --scope-grid-minor: rgba(107, 232, 180, 0.06);
+      --scope-grid-major: rgba(107, 232, 180, 0.14);
+      --scope-trace: #6BE8B4;
+      --scope-glow: rgba(107, 232, 180, 0.45);
+    }
+
+    [data-theme="light"] {
+      --md-surface: #FFF8F9;
+      --md-surface-low: #FDF0F3;
+      --md-surface-container: #F7E6EA;
+      --md-surface-high: #F1DCE1;
+      --md-surface-highest: #EAD0D7;
+      --md-on-surface: #23181C;
+      --md-on-surface-variant: #5D4A51;
+      --md-outline-variant: rgba(66, 30, 42, 0.12);
+
+      --md-primary: #C8234C;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #FFD9E0;
+      --md-on-primary-container: #400011;
+
+      --md-secondary: #0F6E4A;
+      --md-on-secondary: #FFFFFF;
+      --md-secondary-container: #B9F8DB;
+      --md-on-secondary-container: #002114;
+
+      --md-tertiary: #8B5C00;
+      --md-tertiary-container: #FFEBBE;
+      --md-on-tertiary-container: #2D1B00;
+
+      --md-error: #BA1A1A;
+      --md-error-container: #FFDAD6;
+      --md-on-error-container: #410002;
+
+      --scope-bg: #111819;
+      --scope-grid-minor: rgba(107, 232, 180, 0.07);
+      --scope-grid-major: rgba(107, 232, 180, 0.16);
+      --scope-trace: #6BE8B4;
+      --scope-glow: rgba(107, 232, 180, 0.4);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      font-family: var(--font-display);
+      transition: background 0.35s var(--spring-standard), color 0.35s var(--spring-standard);
+      padding: clamp(12px, 2.5vw, 24px);
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ================= Top Expressive App Bar ================= */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--md-surface-container);
+      padding: 14px 20px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      transition: transform 0.35s var(--spring-expressive);
+    }
+    .brand-icon:hover { transform: rotate(-6deg) scale(1.06); }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .action-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= MD3E Expressive Buttons ================= */
+    .md-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 11px 20px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.28s var(--spring-expressive), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .md-btn:active { transform: scale(0.93); }
+
+    .md-btn-filled {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    .md-btn-filled:hover { transform: translateY(-1px) scale(1.02); filter: brightness(1.06); }
+
+    .md-btn-tonal {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+    .md-btn-tonal.active {
+      background: var(--md-secondary);
+      color: var(--md-on-secondary);
+    }
+
+    .md-btn-surface {
+      background: var(--md-surface-highest);
+      color: var(--md-on-surface);
+    }
+    .md-btn-icon {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 16px;
+    }
+
+    /* ================= Status Pill ================= */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--md-surface-high);
+      color: var(--md-on-surface-variant);
+      transition: all 0.3s var(--spring-expressive);
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-pill.ok { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+    .status-pill.warn { background: var(--md-error-container); color: var(--md-on-error-container); }
+    .status-pill.sim { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+
+    /* ================= Main Bento Grid ================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ================= Hero BPM Scallop Card ================= */
+    .hero-card {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scallop-wrap {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      display: grid;
+      place-items: center;
+    }
+
+    .scallop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      fill: var(--md-primary);
+      opacity: 0.24;
+      animation: slowSpin 26s linear infinite;
+      transition: transform 0.22s var(--spring-expressive), opacity 0.22s ease;
+    }
+    .scallop-wrap.beat .scallop-svg {
+      transform: scale(1.13);
+      opacity: 0.42;
+    }
+
+    @keyframes slowSpin {
+      from { rotate: 0deg; }
+      to { rotate: 360deg; }
+    }
+
+    .bpm-readout {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .bpm-num {
+      font-family: var(--font-mono);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.18s var(--spring-expressive);
+    }
+    .scallop-wrap.beat .bpm-num { transform: scale(1.06); }
+    .bpm-unit {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .rhythm-chip {
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--md-on-primary-container);
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    [data-theme="light"] .rhythm-chip {
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    .sqi-bar-wrap {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    [data-theme="light"] .sqi-bar-wrap {
+      background: rgba(255, 255, 255, 0.52);
+    }
+    .sqi-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .sqi-track {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(128, 128, 128, 0.25);
+      overflow: hidden;
+    }
+    .sqi-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: var(--md-secondary);
+      transition: width 0.45s var(--spring-expressive), background 0.3s ease;
+    }
+
+    /* ================= ECG Oscilloscope Card ================= */
+    .scope-card {
+      background: var(--md-surface-container);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scope-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--md-surface-high);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-display);
+      cursor: pointer;
+      transition: all 0.25s var(--spring-expressive);
+    }
+    .seg-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+
+    .scope-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--scope-bg);
+      border: 1px solid var(--md-outline-variant);
+    }
+    canvas#ecgCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scope-overlay-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--scope-trace);
+      background: rgba(10, 13, 14, 0.72);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+
+    /* ================= Bottom HRV & Analytics Row ================= */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .analytics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-card {
+      background: var(--md-surface-container);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.28s var(--spring-expressive);
+    }
+    .metric-card:hover { transform: translateY(-2px); }
+    .metric-label { font-size: 12px; font-weight: 700; color: var(--md-on-surface-variant); }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--md-on-surface);
+    }
+    .metric-unit { font-size: 13px; color: var(--md-on-surface-variant); margin-left: 4px; font-weight: 500; }
+    .metric-sub { font-size: 11px; color: var(--md-on-surface-variant); }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .viz-grid { grid-template-columns: 1fr; }
+    }
+
+    .viz-card {
+      background: var(--md-surface-container);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      border: 1px solid var(--md-outline-variant);
+    }
+    .viz-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .viz-canvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+      background: var(--md-surface-low);
+      border-radius: var(--radius-md);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">♥</div>
+        <div>
+          <div class="brand-title">PulseFlow ECG</div>
+          <div class="brand-sub">AD8232 + ESP32 · 250 Hz 双精度 DSP · MD3E</div>
+        </div>
+      </div>
+
+      <div class="action-cluster">
+        <span id="statusPill" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">等待连接</span>
+        </span>
+        <button id="connectBtn" class="md-btn md-btn-filled">连接 BLE 设备</button>
+        <button id="simBtn" class="md-btn md-btn-tonal">演示模拟</button>
+        <button id="freezeBtn" class="md-btn md-btn-surface">冻结</button>
+        <button id="exportBtn" class="md-btn md-btn-surface">导出 CSV</button>
+        <button id="themeBtn" class="md-btn md-btn-surface md-btn-icon" title="切换明暗主题">◐</button>
+      </div>
+    </header>
+
+    <!-- Main Hero + Oscilloscope -->
+    <section class="main-grid">
+      <div class="hero-card">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:13px; font-weight:800; opacity:0.85;">实时心率</span>
+          <span id="leadBadge" style="font-size:12px; font-weight:700; opacity:0.8;">Lead II</span>
+        </div>
+
+        <div id="scallopWrap" class="scallop-wrap">
+          <!-- MD3E 12-lobe expressive scallop cookie shape -->
+          <svg class="scallop-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <path d="M100,6 C112,6 119,17 130,20 C142,23 153,16 162,25 C171,34 164,45 167,57 C170,68 181,75 181,87 C181,99 170,106 167,117 C164,129 171,140 162,149 C153,158 142,151 130,154 C119,157 112,168 100,168 C88,168 81,157 70,154 C58,151 47,158 38,149 C29,140 36,129 33,117 C30,106 19,99 19,87 C19,75 30,68 33,57 C36,45 29,34 38,25 C47,16 58,23 70,20 C81,17 88,6 100,6 Z" transform="translate(0,13)"/>
+          </svg>
+          <div class="bpm-readout">
+            <div id="bpmVal" class="bpm-num">--</div>
+            <div class="bpm-unit">BPM</div>
+          </div>
+        </div>
+
+        <div id="rhythmChip" class="rhythm-chip">等待信号校准</div>
+
+        <div class="sqi-bar-wrap">
+          <div class="sqi-header">
+            <span>信号质量指数 (SQI)</span>
+            <span id="sqiVal">0%</span>
+          </div>
+          <div class="sqi-track">
+            <div id="sqiFill" class="sqi-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scope-card">
+        <div class="scope-toolbar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="segmented" id="notchGroup">
+              <button class="seg-btn active" data-notch="50">50 Hz 陷波</button>
+              <button class="seg-btn" data-notch="60">60 Hz 陷波</button>
+            </div>
+            <div class="segmented" id="modeGroup">
+              <button class="seg-btn active" data-mode="0">诊断 0.5–40 Hz</button>
+              <button class="seg-btn" data-mode="1">监护 1–30 Hz</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <div class="segmented" id="gainGroup">
+              <button class="seg-btn" data-gain="0.5">0.5×</button>
+              <button class="seg-btn active" data-gain="1">1×</button>
+              <button class="seg-btn" data-gain="2">2×</button>
+            </div>
+            <div class="segmented" id="speedGroup">
+              <button class="seg-btn active" data-window="1000">25 mm/s</button>
+              <button class="seg-btn" data-window="500">50 mm/s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scope-canvas-wrap">
+          <canvas id="ecgCanvas"></canvas>
+          <div id="scopeBadge" class="scope-overlay-badge">250 Hz · 10 mm/mV · 0.5–40 Hz · 50 Hz Notch</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HRV Metric Bento Row -->
+    <section class="analytics-grid">
+      <div class="metric-card">
+        <div class="metric-label">最新 RR 间期</div>
+        <div class="metric-val"><span id="rrVal">--</span><span class="metric-unit">ms</span></div>
+        <div class="metric-sub">亚采样抛物线插值精度</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">SDNN (总体变异性)</div>
+        <div class="metric-val"><span id="sdnnVal">--</span><span class="metric-unit">ms</span></div>
+        <div class="metric-sub">最近 20 次有效 NN 间期</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">RMSSD (副交感活性)</div>
+        <div class="metric-val"><span id="rmssdVal">--</span><span class="metric-unit">ms</span></div>
+        <div class="metric-sub">反映迷走神经恢复水平</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">pNN50</div>
+        <div class="metric-val"><span id="pnn50Val">--</span><span class="metric-unit">%</span></div>
+        <div class="metric-sub">相邻差值 > 50 ms 占比</div>
+      </div>
+    </section>
+
+    <!-- Poincaré & Tachogram Row -->
+    <section class="viz-grid">
+      <div class="viz-card">
+        <div class="viz-title">
+          <span>庞加莱散点图 (Poincaré Plot)</span>
+          <span style="font-size:11px; color:var(--md-on-surface-variant);">RRₙ vs RRₙ₊₁ (ms)</span>
+        </div>
+        <canvas id="poincareCanvas" class="viz-canvas"></canvas>
+      </div>
+      <div class="viz-card">
+        <div class="viz-title">
+          <span>RR 间期趋势图 (Tachogram)</span>
+          <span style="font-size:11px; color:var(--md-on-surface-variant);">最近 40 次心搏</span>
+        </div>
+        <canvas id="tachoCanvas" class="viz-canvas"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SERVICE_UUID   = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const CHAR_DATA_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const CHAR_CTRL_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+
+    const RHYTHM_LABELS = [
+      '等待信号校准',
+      '正常窦性心律',
+      '窦性心动过缓 (<60)',
+      '窦性心动过速 (>100)',
+      '心律不齐提醒',
+      '运动伪影干扰',
+      '导联脱落！请检查电极'
+    ];
+
+    // State
+    let windowSamples = 1000;
+    let ringBuf = new Float32Array(windowSamples);
+    let rPeakFlags = new Uint8Array(windowSamples);
+    let writePtr = 0;
+    let gain = 1.0;
+    let frozen = false;
+    let notchFreq = 50;
+    let filterMode = 0;
+
+    let bleCtrlChar = null;
+    let simTimer = null;
+    const rrHistory = [];
+    const csvRows = [];
+
+    // DOM Elements
+    const ecgCanvas = document.getElementById('ecgCanvas');
+    const ecgCtx = ecgCanvas.getContext('2d');
+    const poincareCanvas = document.getElementById('poincareCanvas');
+    const poincareCtx = poincareCanvas.getContext('2d');
+    const tachoCanvas = document.getElementById('tachoCanvas');
+    const tachoCtx = tachoCanvas.getContext('2d');
+
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const scallopWrap = document.getElementById('scallopWrap');
+    const scopeBadge = document.getElementById('scopeBadge');
+
+    function fitCanvas(c, ctx) {
+      const dpr = window.devicePixelRatio || 1;
+      c.width = c.clientWidth * dpr;
+      c.height = c.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function resizeAll() {
+      fitCanvas(ecgCanvas, ecgCtx);
+      fitCanvas(poincareCanvas, poincareCtx);
+      fitCanvas(tachoCanvas, tachoCtx);
+      drawPoincare();
+      drawTachogram();
+    }
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+
+    function updateScopeBadge() {
+      const modeStr = filterMode === 0 ? '0.5–40 Hz' : '1–30 Hz';
+      const speedStr = windowSamples === 1000 ? '25 mm/s' : '50 mm/s';
+      scopeBadge.textContent = `250 Hz · ${10 * gain} mm/mV · ${speedStr} · ${modeStr} · ${notchFreq} Hz Notch`;
+    }
+
+    function triggerBeatAnimation() {
+      scallopWrap.classList.remove('beat');
+      void scallopWrap.offsetWidth;
+      scallopWrap.classList.add('beat');
+      setTimeout(() => scallopWrap.classList.remove('beat'), 220);
+    }
+
+    function pushSamplesAndMetrics(m) {
+      if (!frozen) {
+        const now = Date.now();
+        for (let i = 0; i < m.samplesMv.length; i++) {
+          ringBuf[writePtr] = m.samplesMv[i];
+          rPeakFlags[writePtr] = (m.rPeak && i === 5) ? 1 : 0;
+          writePtr = (writePtr + 1) % windowSamples;
+          if (csvRows.length < 180000) {
+            csvRows.push(`${now - (9 - i) * 4},${m.samplesMv[i].toFixed(4)},${m.bpm},${m.rr},${m.sdnn.toFixed(1)},${m.rmssd.toFixed(1)},${m.sqi}`);
+          }
+        }
+      }
+
+      if (m.rPeak) {
+        triggerBeatAnimation();
+        if (m.rr >= 300 && m.rr <= 2000) {
+          rrHistory.push(m.rr);
+          if (rrHistory.length > 40) rrHistory.shift();
+          drawPoincare();
+          drawTachogram();
+        }
+      }
+
+      // Status & Readouts
+      if (m.leadOff) {
+        statusPill.className = 'status-pill warn';
+        statusText.textContent = '导联脱落';
+      } else if (m.artifact) {
+        statusPill.className = 'status-pill warn';
+        statusText.textContent = '运动伪影';
+      } else if (simTimer) {
+        statusPill.className = 'status-pill sim';
+        statusText.textContent = '演示模式 (250 Hz)';
+      } else {
+        statusPill.className = 'status-pill ok';
+        statusText.textContent = 'BLE 采集中';
+      }
+
+      const valid = !m.leadOff && m.bpm > 0;
+      document.getElementById('bpmVal').textContent = valid ? m.bpm : '--';
+      document.getElementById('rrVal').textContent = valid && m.rr > 0 ? m.rr : '--';
+      document.getElementById('sdnnVal').textContent = valid ? m.sdnn.toFixed(1) : '--';
+      document.getElementById('rmssdVal').textContent = valid ? m.rmssd.toFixed(1) : '--';
+      document.getElementById('pnn50Val').textContent = valid ? m.pnn50 : '--';
+      document.getElementById('rhythmChip').textContent = RHYTHM_LABELS[m.rhythm] || '采集中';
+
+      document.getElementById('sqiVal').textContent = `${m.sqi}%`;
+      const sqiFill = document.getElementById('sqiFill');
+      sqiFill.style.width = `${m.sqi}%`;
+      sqiFill.style.background = m.sqi >= 75 ? 'var(--md-secondary)' : (m.sqi >= 45 ? 'var(--md-tertiary)' : 'var(--md-error)');
+    }
+
+    // ================= 60fps Sweeping ECG Oscilloscope =================
+    function drawScope() {
+      const w = ecgCanvas.clientWidth;
+      const h = ecgCanvas.clientHeight;
+      const cs = getComputedStyle(document.documentElement);
+
+      ecgCtx.fillStyle = cs.getPropertyValue('--scope-bg').trim();
+      ecgCtx.fillRect(0, 0, w, h);
+
+      // Minor & Major ECG Grid
+      const minor = 16;
+      ecgCtx.lineWidth = 1;
+      ecgCtx.strokeStyle = cs.getPropertyValue('--scope-grid-minor').trim();
+      ecgCtx.beginPath();
+      for (let x = 0; x < w; x += minor) { ecgCtx.moveTo(x, 0); ecgCtx.lineTo(x, h); }
+      for (let y = 0; y < h; y += minor) { ecgCtx.moveTo(0, y); ecgCtx.lineTo(w, y); }
+      ecgCtx.stroke();
+
+      ecgCtx.strokeStyle = cs.getPropertyValue('--scope-grid-major').trim();
+      ecgCtx.beginPath();
+      for (let x = 0; x < w; x += minor * 5) { ecgCtx.moveTo(x, 0); ecgCtx.lineTo(x, h); }
+      for (let y = 0; y < h; y += minor * 5) { ecgCtx.moveTo(0, y); ecgCtx.lineTo(w, y); }
+      ecgCtx.stroke();
+
+      // Trace with erase bar
+      const traceColor = cs.getPropertyValue('--scope-trace').trim();
+      const midY = h * 0.56;
+      const pxPerMv = (h * 0.28) * gain;
+      const eraseGap = Math.floor(windowSamples * 0.025);
+
+      ecgCtx.save();
+      ecgCtx.strokeStyle = traceColor;
+      ecgCtx.lineWidth = 2.1;
+      ecgCtx.lineJoin = 'round';
+      ecgCtx.shadowColor = cs.getPropertyValue('--scope-glow').trim();
+      ecgCtx.shadowBlur = 8;
+
+      ecgCtx.beginPath();
+      let pen = false;
+      for (let i = 0; i < windowSamples; i++) {
+        const dist = (i - writePtr + windowSamples) % windowSamples;
+        if (dist < eraseGap) { pen = false; continue; }
+        const x = (i / windowSamples) * w;
+        const y = midY - ringBuf[i] * pxPerMv;
+        if (!pen) { ecgCtx.moveTo(x, y); pen = true; }
+        else { ecgCtx.lineTo(x, y); }
+      }
+      ecgCtx.stroke();
+      ecgCtx.restore();
+
+      // R-Peak tick markers
+      ecgCtx.fillStyle = cs.getPropertyValue('--md-primary').trim();
+      for (let i = 0; i < windowSamples; i++) {
+        if (!rPeakFlags[i]) continue;
+        const dist = (i - writePtr + windowSamples) % windowSamples;
+        if (dist < eraseGap) continue;
+        const x = (i / windowSamples) * w;
+        ecgCtx.beginPath();
+        ecgCtx.arc(x, 26, 3.5, 0, Math.PI * 2);
+        ecgCtx.fill();
+      }
+
+      // Glowing sweep head dot
+      const headIdx = (writePtr - 1 + windowSamples) % windowSamples;
+      const hx = (headIdx / windowSamples) * w;
+      const hy = midY - ringBuf[headIdx] * pxPerMv;
+      ecgCtx.fillStyle = '#ffffff';
+      ecgCtx.beginPath();
+      ecgCtx.arc(hx, hy, 3.8, 0, Math.PI * 2);
+      ecgCtx.fill();
+
+      requestAnimationFrame(drawScope);
+    }
+    requestAnimationFrame(drawScope);
+
+    // ================= Poincaré Plot =================
+    function drawPoincare() {
+      const w = poincareCanvas.clientWidth, h = poincareCanvas.clientHeight;
+      const cs = getComputedStyle(document.documentElement);
+      poincareCtx.clearRect(0, 0, w, h);
+
+      // Diagonal identity line (400 ms .. 1200 ms)
+      poincareCtx.strokeStyle = cs.getPropertyValue('--md-outline-variant').trim();
+      poincareCtx.setLineDash([4, 4]);
+      poincareCtx.beginPath();
+      poincareCtx.moveTo(24, h - 18);
+      poincareCtx.lineTo(w - 24, 18);
+      poincareCtx.stroke();
+      poincareCtx.setLineDash([]);
+
+      if (rrHistory.length < 2) return;
+      const mapX = v => 24 + ((Math.min(1200, Math.max(400, v)) - 400) / 800) * (w - 48);
+      const mapY = v => (h - 18) - ((Math.min(1200, Math.max(400, v)) - 400) / 800) * (h - 36);
+
+      const accent = cs.getPropertyValue('--md-primary').trim();
+      for (let i = 1; i < rrHistory.length; i++) {
+        const alpha = 0.25 + 0.75 * (i / rrHistory.length);
+        poincareCtx.fillStyle = accent;
+        poincareCtx.globalAlpha = alpha;
+        poincareCtx.beginPath();
+        poincareCtx.arc(mapX(rrHistory[i - 1]), mapY(rrHistory[i]), 4.2, 0, Math.PI * 2);
+        poincareCtx.fill();
+      }
+      poincareCtx.globalAlpha = 1;
+    }
+
+    // ================= RR Tachogram =================
+    function drawTachogram() {
+      const w = tachoCanvas.clientWidth, h = tachoCanvas.clientHeight;
+      const cs = getComputedStyle(document.documentElement);
+      tachoCtx.clearRect(0, 0, w, h);
+      if (rrHistory.length < 2) return;
+
+      const minRr = Math.min(...rrHistory, 550) - 40;
+      const maxRr = Math.max(...rrHistory, 1000) + 40;
+      const stroke = cs.getPropertyValue('--md-secondary').trim();
+
+      tachoCtx.strokeStyle = stroke;
+      tachoCtx.lineWidth = 2.4;
+      tachoCtx.beginPath();
+      rrHistory.forEach((v, idx) => {
+        const x = 18 + (idx / Math.max(1, rrHistory.length - 1)) * (w - 36);
+        const y = (h - 18) - ((v - minRr) / Math.max(1, maxRr - minRr)) * (h - 36);
+        if (idx === 0) tachoCtx.moveTo(x, y);
+        else tachoCtx.lineTo(x, y);
+      });
+      tachoCtx.stroke();
+    }
+
+    // ================= BLE Packet Decoder (32 bytes) =================
+    function onBlePacket(event) {
+      const dv = event.target.value;
+      if (dv.byteLength < 32) return;
+      const flags = dv.getUint8(0);
+      const samplesMv = [];
+      for (let i = 0; i < 10; i++) {
+        samplesMv.push(dv.getInt16(12 + i * 2, true) / 100.0); // 10 uV units -> mV
+      }
+      pushSamplesAndMetrics({
+        leadOff: (flags & 0x01) !== 0,
+        rPeak: (flags & 0x02) !== 0,
+        artifact: (flags & 0x04) !== 0,
+        bpm: dv.getUint8(1),
+        sqi: dv.getUint8(2),
+        pnn50: dv.getUint8(3),
+        rhythm: dv.getUint8(4),
+        rr: dv.getUint16(6, true),
+        sdnn: dv.getUint16(8, true) / 10.0,
+        rmssd: dv.getUint16(10, true) / 10.0,
+        samplesMv
+      });
+    }
+
+    async function sendBleControl(cmd, arg) {
+      if (!bleCtrlChar) return;
+      try {
+        await bleCtrlChar.writeValueWithoutResponse(new Uint8Array([cmd, arg]));
+      } catch (e) { console.warn('BLE control write failed:', e); }
+    }
+
+    // ================= Connect BLE =================
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+      if (simTimer) toggleSimulator();
+      if (!navigator.bluetooth) {
+        alert('当前浏览器不支持 Web Bluetooth，请使用 Chrome / Edge（Android 或桌面端）并通过 HTTPS / localhost 打开。');
+        return;
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'PulseFlow-ECG' }, { name: 'ESP32-ECG' }],
+          optionalServices: [SERVICE_UUID]
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        const dataChar = await service.getCharacteristic(CHAR_DATA_UUID);
+        try { bleCtrlChar = await service.getCharacteristic(CHAR_CTRL_UUID); } catch (_) {}
+        await dataChar.startNotifications();
+        dataChar.addEventListener('characteristicvaluechanged', onBlePacket);
+        device.addEventListener('gattserverdisconnected', () => {
+          statusPill.className = 'status-pill warn';
+          statusText.textContent = '设备已断开';
+          bleCtrlChar = null;
+        });
+        statusPill.className = 'status-pill ok';
+        statusText.textContent = '已连接';
+      } catch (err) {
+        if (err.name !== 'NotFoundError') alert('蓝牙连接失败: ' + err.message);
+      }
+    });
+
+    // ================= Realistic Built-in ECG Simulator =================
+    let simSampleIdx = 0;
+    let simPhase = 0;
+    let simCurrentRr = 0.83;
+    const simRrList = [];
+
+    function synthPQRST(p) {
+      const g = (mu, s, a) => a * Math.exp(-0.5 * ((p - mu) / s) ** 2);
+      return g(0.15, 0.022, 0.13) + g(0.27, 0.009, -0.14) + g(0.295, 0.011, 1.32) + g(0.32, 0.010, -0.26) + g(0.50, 0.042, 0.30);
+    }
+
+    function toggleSimulator() {
+      const btn = document.getElementById('simBtn');
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.classList.remove('active');
+        btn.textContent = '演示模拟';
+        statusPill.className = 'status-pill';
+        statusText.textContent = '等待连接';
+        return;
+      }
+      btn.classList.add('active');
+      btn.textContent = '停止模拟';
+      simTimer = setInterval(() => {
+        const batch = [];
+        let rPeak = false;
+        for (let i = 0; i < 10; i++) {
+          simSampleIdx++;
+          const prevPhase = simPhase;
+          simPhase += 0.004;
+          if (simPhase >= simCurrentRr) {
+            simPhase -= simCurrentRr;
+            // Respiratory Sinus Arrhythmia (RSA) modulation
+            simCurrentRr = 0.82 + 0.055 * Math.sin(simSampleIdx / 250 * 0.28 * Math.PI * 2) + (Math.random() - 0.5) * 0.012;
+          }
+          if (prevPhase < 0.295 && simPhase >= 0.295) {
+            rPeak = true;
+            simRrList.push(Math.round(simCurrentRr * 1000));
+            if (simRrList.length > 20) simRrList.shift();
+          }
+          batch.push(synthPQRST(simPhase) + (Math.random() - 0.5) * 0.018);
+        }
+        const mean = simRrList.length ? simRrList.reduce((a, b) => a + b, 0) / simRrList.length : 820;
+        const sdnn = simRrList.length > 1 ? Math.sqrt(simRrList.reduce((a, b) => a + (b - mean) ** 2, 0) / simRrList.length) : 34.2;
+        let dSq = 0, nn50 = 0;
+        for (let i = 1; i < simRrList.length; i++) {
+          const d = simRrList[i] - simRrList[i - 1];
+          dSq += d * d;
+          if (Math.abs(d) > 50) nn50++;
+        }
+        const rmssd = simRrList.length > 1 ? Math.sqrt(dSq / (simRrList.length - 1)) : 28.5;
+        const pnn50 = simRrList.length > 1 ? Math.round(100 * nn50 / (simRrList.length - 1)) : 18;
+
+        pushSamplesAndMetrics({
+          leadOff: false,
+          rPeak,
+          artifact: false,
+          bpm: Math.round(60000 / mean),
+          sqi: 96,
+          pnn50,
+          rhythm: 1,
+          rr: simRrList[simRrList.length - 1] || 820,
+          sdnn,
+          rmssd,
+          samplesMv: batch
+        });
+      }, 40);
+    }
+    document.getElementById('simBtn').addEventListener('click', toggleSimulator);
+
+    // ================= Controls =================
+    function bindSegmented(groupId, onSelect) {
+      const group = document.getElementById(groupId);
+      group.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onSelect(btn);
+          updateScopeBadge();
+        });
+      });
+    }
+
+    bindSegmented('notchGroup', btn => {
+      notchFreq = Number(btn.dataset.notch);
+      sendBleControl(0x01, notchFreq);
+    });
+    bindSegmented('modeGroup', btn => {
+      filterMode = Number(btn.dataset.mode);
+      sendBleControl(0x02, filterMode);
+    });
+    bindSegmented('gainGroup', btn => { gain = Number(btn.dataset.gain); });
+    bindSegmented('speedGroup', btn => {
+      windowSamples = Number(btn.dataset.window);
+      ringBuf = new Float32Array(windowSamples);
+      rPeakFlags = new Uint8Array(windowSamples);
+      writePtr = 0;
+    });
+
+    document.getElementById('freezeBtn').addEventListener('click', e => {
+      frozen = !frozen;
+      e.target.textContent = frozen ? '恢复扫描' : '冻结';
+      e.target.classList.toggle('md-btn-filled', frozen);
+      e.target.classList.toggle('md-btn-surface', !frozen);
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      drawPoincare();
+      drawTachogram();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      if (!csvRows.length) return alert('暂无可导出的心电数据');
+      const header = 'timestamp_ms,ecg_mv,bpm,rr_ms,sdnn_ms,rmssd_ms,sqi_pct\n';
+      const blob = new Blob([header + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pulseflow_ecg_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+      a.click();
+    });
+  </script>
+</body>
+</html>

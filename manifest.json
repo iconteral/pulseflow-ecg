@@ -1,0 +1,10 @@
+{
+  "name": "PulseFlow ECG — MD3E 实时心电监护",
+  "short_name": "PulseFlow ECG",
+  "description": "AD8232 + ESP32 实时心电信号处理、HRV 分析与 Material Design 3 Expressive 监护端",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#110D10",
+  "theme_color": "#FF5C77",
+  "orientation": "any"
+}
