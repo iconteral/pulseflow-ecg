@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+*.bin
+*.elf
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+dist/
+.DS_Store
